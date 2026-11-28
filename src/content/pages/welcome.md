@@ -1,8 +1,8 @@
 ---
 order: 1
-title: Bienvenidos/as a nuestra página web!
+title: Mesaje de dirección
 parent_page: nuestro-colegio
-eyebrow: Direccion
+eyebrow: Bienvenidos a nuestra web
 lede: ''
 main_image: ''
 items: []
