@@ -1,7 +1,13 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
 type PageEntry = CollectionEntry<'pages'>;
-type ParentEntry = CollectionEntry<'navigationParents'>;
+type ParentEntry = {
+  id: string;
+  data: {
+    page_name: string;
+    nav_label: string;
+  };
+};
 
 const fixedNavigationItems = {
   home: { label: 'Inicio', slug: 'home' },
@@ -24,17 +30,36 @@ export type ResolvedNavigationItem =
       children: PageEntry[];
     };
 
+function getParentSlug(pageName: string) {
+  return pageName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 export async function getNavigationData() {
-  const [navigationEntry, pages, parents] = await Promise.all([
+  const [navigationEntry, pages] = await Promise.all([
     getEntry('navigation', 'index'),
     getCollection('pages'),
-    getCollection('navigationParents'),
   ]);
 
   if (!navigationEntry) {
     throw new Error('Missing main navigation content');
   }
 
+  const parents: ParentEntry[] = navigationEntry.data.items.flatMap((item) => {
+    if (item.type !== 'parent') {
+      return [];
+    }
+
+    const id = getParentSlug(item.page_name);
+    if (!id) {
+      throw new Error(`Navigation parent has an invalid page name: "${item.page_name}"`);
+    }
+    return [{ id, data: { page_name: item.page_name, nav_label: item.nav_label } }];
+  });
   const parentsById = new Map(parents.map((parent) => [parent.id, parent]));
   const fixedKeys = new Set<string>();
   const parentKeys = new Set<string>();
@@ -61,14 +86,15 @@ export async function getNavigationData() {
       return { type: 'fixed', key: item.key, ...fixed };
     }
 
-    if (parentKeys.has(item.parent)) {
-      throw new Error(`Duplicate parent navigation item: ${item.parent}`);
+    const parentId = getParentSlug(item.page_name);
+    if (parentKeys.has(parentId)) {
+      throw new Error(`Duplicate parent navigation item: ${parentId}`);
     }
-    parentKeys.add(item.parent);
+    parentKeys.add(parentId);
 
-    const parent = parentsById.get(item.parent);
+    const parent = parentsById.get(parentId);
     if (!parent) {
-      throw new Error(`Navigation references a parent that does not exist: ${item.parent}`);
+      throw new Error(`Navigation references a parent that does not exist: ${parentId}`);
     }
     const children = pages
       .filter((page) => page.data.parent_page === parent.id)

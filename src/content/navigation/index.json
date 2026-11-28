@@ -7,11 +7,13 @@
     },
     {
       "type": "parent",
-      "parent": "nuestro-colegio"
+      "page_name": "Nuestro colegio",
+      "nav_label": "Nuestro colegio"
     },
     {
       "type": "parent",
-      "parent": "servicios-adicionales"
+      "page_name": "Servicios adicionales",
+      "nav_label": "Servicios"
     },
     {
       "type": "fixed",

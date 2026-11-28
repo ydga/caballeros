@@ -74,17 +74,10 @@ const navigation = defineCollection({
       }),
       z.object({
         type: z.literal('parent'),
-        parent: z.string().min(1),
+        page_name: z.string().min(1),
+        nav_label: z.string().min(1),
       }),
     ])),
-  }),
-});
-
-const navigationParents = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/navigation-parents' }),
-  schema: z.object({
-    page_name: z.string().min(1),
-    nav_label: z.string().min(1),
   }),
 });
 
@@ -164,7 +157,6 @@ export const collections = {
   events,
   pages,
   navigation,
-  navigationParents,
   homepage,
   social,
 };

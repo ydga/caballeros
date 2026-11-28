@@ -58,11 +58,9 @@ collections:
               - { label: Texto del botón, name: button_label, widget: string }
               - label: Grupo de páginas de destino
                 name: page
-                widget: relation
-                collection: navigation_parents
-                search_fields: [page_name]
-                value_field: "{{slug}}"
-                display_fields: [page_name]
+                widget: string
+                pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Usa la dirección de un grupo del menú."]
+                hint: Escribe la dirección del grupo, por ejemplo nuestro-colegio.
           - label: Noticias
             name: news
             widget: object
@@ -101,10 +99,10 @@ collections:
                   - { label: Nombre para mostrar, name: title, widget: string, required: false }
                   - { label: Archivo, name: file, widget: file }
   - name: navigation
-    label: Orden del menú
+    label: Menú
     files:
       - name: main
-        label: Orden de los elementos del menú
+        label: Elementos del menú
         file: src/content/navigation/index.json
         fields:
           - label: Elementos del menú
@@ -112,34 +110,13 @@ collections:
             widget: list
             collapsed: true
             hint: Arrastra los elementos para cambiar su orden. Los enlaces fijos muestran su nombre y no se pueden editar.
-            summary: "{{fields.label}}{{fields.parent}}"
+            summary: "{{fields.label}}{{fields.nav_label}}"
             fields:
               - { label: Tipo, name: type, widget: hidden, default: parent, required: false }
               - { label: Enlace fijo, name: key, widget: hidden, required: false }
               - { label: Nombre fijo, name: label, widget: hidden, required: false }
-              - label: Grupo de páginas
-                name: parent
-                widget: relation
-                collection: navigation_parents
-                search_fields: [page_name]
-                value_field: "{{slug}}"
-                display_fields: [nav_label]
-                condition:
-                  field: type
-                  value: parent
-  - name: navigation_parents
-    label: Editar menú
-    folder: src/content/navigation-parents
-    create: true
-    delete: true
-    extension: json
-    format: json
-    identifier_field: page_name
-    slug: "{{slug}}"
-    summary: "{{nav_label}} · {{page_name}}"
-    fields:
-      - { label: Nombre de la página, name: page_name, widget: string }
-      - { label: Nombre en el menú, name: nav_label, widget: string }
+              - { label: Nombre de la página, name: page_name, widget: string, condition: { field: type, value: parent } }
+              - { label: Nombre en el menú, name: nav_label, widget: string, condition: { field: type, value: parent } }
   - name: pages
     label: Paginas
     folder: src/content/pages
@@ -150,12 +127,10 @@ collections:
       - { label: Titulo de la pagina, name: title, widget: string }
       - label: Página superior
         name: parent_page
-        widget: relation
+        widget: string
         required: false
-        collection: navigation_parents
-        search_fields: [page_name]
-        value_field: "{{slug}}"
-        display_fields: [page_name]
+        pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Usa la dirección de un grupo del menú."]
+        hint: Escribe la dirección del grupo del menú, por ejemplo nuestro-colegio.
       - { label: Encabezado superior, name: eyebrow, widget: string, required: false }
       - { label: Introduccion, name: lede, widget: text, required: false }
       - { label: Imagen principal, name: main_image, widget: image, required: false }
