@@ -137,7 +137,19 @@ collections:
         fields:
           - { label: Nombre para mostrar, name: title, widget: string, required: false }
           - { label: Archivo, name: file, widget: file }
-      - { label: Contenido, name: body, widget: markdown, required: false }
+      - label: Contenido
+        name: body
+        widget: markdown
+        required: false
+        buttons:
+          - bold
+          - italic
+          - link
+          - heading-two
+          - heading-three
+          - quote
+          - bulleted-list
+          - numbered-list
   - name: news
     label: Noticias
     folder: src/content/news
