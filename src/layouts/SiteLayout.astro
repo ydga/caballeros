@@ -5,9 +5,10 @@ interface Props {
   active?: string;
 }
 
-import { getCollection, getEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { faFacebook, faInstagram, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import { Mail } from '@lucide/astro';
+import { getNavigationData } from '../utils/navigation';
 
 const {
   title,
@@ -16,8 +17,8 @@ const {
 } = Astro.props;
 
 const base = '/caballeros';
-const [pages, socialEntry] = await Promise.all([
-  getCollection('pages'),
+const [navigationData, socialEntry] = await Promise.all([
+  getNavigationData(),
   getEntry('social', 'index'),
 ]);
 if (!socialEntry) {
@@ -37,55 +38,55 @@ const socialIcons = {
   facebook: getIconData(faFacebook),
 };
 const contactNavigationItem = { label: 'Contacto', slug: 'contact' };
-const topLevelPages = pages
-  .filter((page) => !page.data.hide_from_navigation && !page.data.parent_page)
-  .sort((a, b) => a.data.order - b.data.order);
-const childPages = pages.filter((page) => !page.data.hide_from_navigation);
+const navigationItems = navigationData.items;
+const isNavigationItemActive = (item: (typeof navigationItems)[number]) =>
+  active === item.slug ||
+  (item.type === 'parent' && item.children.some((child) => child.page.id === active));
 const regularNavigationItems = [
-  { label: 'Inicio', slug: 'home' },
-  ...topLevelPages.map((page) => ({
-    label: page.data.nav_label || page.data.title,
-    slug: page.id,
+  { label: 'Inicio', slug: 'home', isActive: active === 'home' },
+  ...navigationItems.map((item) => ({
+    label: item.label,
+    slug: item.slug,
+    isActive: isNavigationItemActive(item),
   })),
-  { label: 'Eventos', slug: 'events' },
-  { label: 'Noticias', slug: 'news' },
+  { label: 'Eventos', slug: 'events', isActive: active === 'events' },
+  { label: 'Noticias', slug: 'news', isActive: active === 'news' },
 ];
 const mobileNavigationItems = [
   { label: 'Inicio', slug: 'home' },
-  ...topLevelPages.flatMap((page) => [
+  ...navigationItems.flatMap((item) => [
     {
-      label: page.data.nav_label || page.data.title,
-      slug: page.id,
+      label: item.label,
+      slug: item.slug,
     },
-    ...childPages
-      .filter((child) => child.data.parent_page === page.id)
-      .sort((a, b) => a.data.order - b.data.order)
-      .map((child) => ({
-        label: child.data.nav_label || child.data.title,
-        slug: child.id,
-      })),
+    ...(item.type === 'parent'
+      ? item.children.map((child) => ({
+          label: child.label || child.page.data.title,
+          slug: child.page.id,
+        }))
+      : []),
   ]),
   { label: 'Eventos', slug: 'events' },
   { label: 'Noticias', slug: 'news' },
   { label: contactNavigationItem.label, slug: contactNavigationItem.slug },
 ];
-const activePage = pages.find((page) => page.id === active);
-const sideNavParent = activePage?.data.parent_page
-  ? pages.find((page) => page.id === activePage.data.parent_page)
-  : activePage;
-const sideNavItems = sideNavParent
-  ? pages
-      .filter(
-        (page) =>
-          page.data.parent_page === sideNavParent.id &&
-          !page.data.hide_from_navigation,
-      )
-      .sort((a, b) => a.data.order - b.data.order)
+const sideNavParentItem = navigationItems.find(
+  (item) =>
+    item.type === 'parent' &&
+    item.children.some((child) => child.page.id === active),
+);
+const sideNavParent = sideNavParentItem?.type === 'parent' ? sideNavParentItem : undefined;
+const sideNavLinks = sideNavParent
+  ? [
+      { slug: sideNavParent.slug, label: sideNavParent.label, isParent: true },
+      ...sideNavParent.children.map((child) => ({
+        slug: child.page.id,
+        label: child.label || child.page.data.title,
+        isParent: false,
+      })),
+    ]
   : [];
-const showSideNav =
-  Boolean(sideNavParent) &&
-  !sideNavParent?.data.hide_from_navigation &&
-  sideNavItems.length > 0;
+const showSideNav = Boolean(sideNavParent);
 
 const navigationHref = (slug: string) =>
   slug === 'home' ? `${base}/` : `${base}/${slug}/`;
@@ -152,13 +153,10 @@ const navigationHref = (slug: string) =>
               {regularNavigationItems.map((item) => (
                 <a
                   class:list={[
-                    {
-                      active:
-                        active === item.slug ||
-                        activePage?.data.parent_page === item.slug,
-                    },
+                    { active: item.isActive },
                   ]}
                   href={navigationHref(item.slug)}
+                  aria-current={active === item.slug ? 'page' : undefined}
                 >
                   {item.label}
                 </a>
@@ -169,9 +167,7 @@ const navigationHref = (slug: string) =>
                 <a
                   class:list={[
                     {
-                      active:
-                        active === item.slug ||
-                        activePage?.data.parent_page === item.slug,
+                      active: active === item.slug,
                     },
                   ]}
                   href={navigationHref(item.slug)}
@@ -203,19 +199,19 @@ const navigationHref = (slug: string) =>
       <slot />
       {showSideNav && sideNavParent && (
         <aside class="page-sidenav">
-          <nav aria-label={`Secciones de ${sideNavParent.data.nav_label || sideNavParent.data.title}`}>
-            {[sideNavParent, ...sideNavItems].map((item) => (
+          <nav aria-label={`Secciones de ${sideNavParent.label}`}>
+            {sideNavLinks.map((item) => (
               <a
                 class:list={[
                   {
-                    active: active === item.id,
-                    parent: item.id === sideNavParent.id,
+                    active: active === item.slug,
+                    parent: item.isParent,
                   },
                 ]}
-                href={navigationHref(item.id)}
-                aria-current={active === item.id ? 'page' : undefined}
+                href={navigationHref(item.slug)}
+                aria-current={active === item.slug ? 'page' : undefined}
               >
-                {item.data.nav_label || item.data.title}
+                {item.label}
               </a>
             ))}
           </nav>

@@ -6,13 +6,15 @@ import EventList from '../components/EventList.astro';
 import PhotoLightbox from '../components/PhotoLightbox.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getUpcomingEvents } from '../utils/events';
+import { getNavigationData } from '../utils/navigation';
 
 const base = '/caballeros';
-const [homeContent, welcomePage, galleryPage, allEvents] = await Promise.all([
+const [homeContent, welcomePage, galleryPage, allEvents, navigationData] = await Promise.all([
   getEntry('homepage', 'index'),
   getEntry('pages', 'welcome'),
   getEntry('pages', 'gallery'),
   getCollection('events'),
+  getNavigationData(),
 ]);
 
 if (!homeContent || !welcomePage || !galleryPage) {
@@ -21,7 +23,10 @@ if (!homeContent || !welcomePage || !galleryPage) {
 
 const home = homeContent.data;
 const heroSlides = home.hero_slides;
-const pageSlugs = new Set((await getCollection('pages')).map((page) => page.id));
+const pageSlugs = new Set([
+  ...navigationData.pages.map((page) => page.id),
+  ...navigationData.items.map((item) => item.slug),
+]);
 for (const slide of heroSlides) {
   if (slide.cta_type === 'page' && !pageSlugs.has(slide.cta_page)) {
     throw new Error(`Hero slide "${slide.title}" links to a page that does not exist: ${slide.cta_page}`);

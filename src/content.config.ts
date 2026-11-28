@@ -47,11 +47,7 @@ const pages = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/pages' }),
   schema: z.object({
     title: z.string(),
-    nav_label: z.string().optional(),
-    parent_page: z.string().optional(),
     eyebrow: z.string().optional(),
-    order: z.coerce.number().optional().default(100),
-    hide_from_navigation: z.boolean().optional().default(false),
     lede: z.string().optional(),
     main_image: z.string().optional(),
     items: z.array(z.object({
@@ -63,6 +59,28 @@ const pages = defineCollection({
       title: z.string().optional(),
       file: z.string().min(1),
     })).optional(),
+  }),
+});
+
+const navigation = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/navigation' }),
+  schema: z.object({
+    items: z.array(z.discriminatedUnion('type', [
+      z.object({
+        type: z.literal('page'),
+        label: z.string().min(1),
+        page: z.string().min(1),
+      }),
+      z.object({
+        type: z.literal('parent'),
+        label: z.string().min(1),
+        slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        children: z.array(z.object({
+          page: z.string().min(1),
+          label: z.string().optional(),
+        })).min(1),
+      }),
+    ])),
   }),
 });
 
@@ -136,4 +154,4 @@ const social = defineCollection({
   }),
 });
 
-export const collections = { news, events, pages, homepage, social };
+export const collections = { news, events, pages, navigation, homepage, social };

@@ -1,63 +1,154 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+import { render } from 'astro:content';
 import DownloadFiles from '../components/DownloadFiles.astro';
 import GalleryGrid from '../components/GalleryGrid.astro';
 import MainImage from '../components/MainImage.astro';
 import PhotoLightbox from '../components/PhotoLightbox.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { getNavigationData } from '../utils/navigation';
 
 export async function getStaticPaths() {
-  const reserved = new Set(['about', 'events', 'gallery', 'welcome', 'contact', 'news', 'index']);
-  const pages = await getCollection('pages');
+  const reserved = new Set(['events', 'gallery', 'welcome', 'contact', 'news', 'index']);
+  const { items, pages } = await getNavigationData();
+  const parentItems = items.filter((item) => item.type === 'parent');
 
-  return pages
-    .filter((page) => !reserved.has(page.id))
-    .map((page) => ({
-      params: { slug: page.id },
-      props: { page },
-    }));
+  return [
+    ...parentItems.map((parentItem) => ({
+      params: { slug: parentItem.slug },
+      props: { parentItem },
+    })),
+    ...pages
+      .filter((page) => !reserved.has(page.id))
+      .map((page) => ({
+        params: { slug: page.id },
+        props: { page },
+      })),
+  ];
 }
 
 const { slug } = Astro.params;
-const { page } = Astro.props;
-const activePage = await getEntry('pages', slug);
-
-if (!page && !activePage) {
-  return Astro.redirect('/caballeros/');
+const { page, parentItem } = Astro.props;
+if (!page && !parentItem) {
+  throw new Error(`Missing page content for route: ${slug}`);
 }
 
-const currentPage = page ?? activePage!;
-const { Content } = await render(currentPage);
-const galleryItems = currentPage.data.items ?? [];
+const pageTitle = parentItem?.label ?? page?.data.title;
+if (!pageTitle) {
+  throw new Error(`Could not determine title for route: ${slug}`);
+}
+const pageDescription = page?.data.lede;
+const renderedPage = page ? await render(page) : undefined;
+const Content = renderedPage?.Content;
+const galleryItems = page?.data.items ?? [];
 ---
 
 <SiteLayout
-  title={`${currentPage.data.title} | Caballeros School`}
-  description={currentPage.data.lede}
+  title={`${pageTitle} | Caballeros School`}
+  description={pageDescription}
   active={slug}
 >
-  <main>
-    <header class="page-heading">
-      {currentPage.data.eyebrow && <p class="eyebrow">{currentPage.data.eyebrow}</p>}
-      <h1>{currentPage.data.title}</h1>
-      {currentPage.data.lede && <p class="lede">{currentPage.data.lede}</p>}
-    </header>
-    <article class="page-card">
-      <MainImage src={currentPage.data.main_image} alt={currentPage.data.title} />
-      <div class="content"><Content /></div>
-      <GalleryGrid items={galleryItems} />
-      <DownloadFiles files={currentPage.data.downloads} />
-    </article>
-  </main>
+  {parentItem ? (
+    <main class="page-directory">
+      <header class="page-heading">
+        <h1>{parentItem.label}</h1>
+      </header>
+      <section class="page-directory-grid" aria-label={`Páginas de ${parentItem.label}`}>
+        {parentItem.children.map(({ page: childPage }) => (
+          <a class="page-directory-card" href={`/caballeros/${childPage.id}/`}>
+            {childPage.data.main_image ? (
+              <img src={childPage.data.main_image} alt="" loading="lazy" />
+            ) : (
+              <div class="page-directory-placeholder" aria-hidden="true"></div>
+            )}
+            <div class="page-directory-card-content">
+              <h2>{childPage.data.title}</h2>
+              {childPage.data.lede && <p>{childPage.data.lede}</p>}
+              <span>Leer más</span>
+            </div>
+          </a>
+        ))}
+      </section>
+    </main>
+  ) : (
+    page && Content && (
+      <main>
+        <header class="page-heading">
+          {page.data.eyebrow && <p class="eyebrow">{page.data.eyebrow}</p>}
+          <h1>{page.data.title}</h1>
+          {page.data.lede && <p class="lede">{page.data.lede}</p>}
+        </header>
+        <article class="page-card">
+          <MainImage src={page.data.main_image} alt={page.data.title} />
+          <div class="content"><Content /></div>
+          <GalleryGrid items={galleryItems} />
+          <DownloadFiles files={page.data.downloads} />
+        </article>
+      </main>
+    )
+  )}
   <PhotoLightbox />
 </SiteLayout>
 
 <style>
+  .page-directory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .page-directory-card {
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 30px rgb(23 32 54 / 8%);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .page-directory-card img,
+  .page-directory-placeholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .page-directory-card img {
+    object-fit: cover;
+  }
+
+  .page-directory-placeholder {
+    background: linear-gradient(135deg, rgb(190 30 45 / 20%), rgb(23 32 54 / 70%)), #f1e7e8;
+  }
+
+  .page-directory-card-content {
+    padding: 1.25rem;
+  }
+
+  .page-directory-card h2 {
+    margin-top: 0;
+    line-height: 1.15;
+  }
+
+  .page-directory-card span {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
   .page-card {
     background: #fff;
     padding: clamp(1.5rem, 5vw, 3rem);
     border-radius: 16px;
     box-shadow: 0 8px 30px rgb(23 32 54 / 8%);
     line-height: 1.75;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-directory-card img {
+      transition: transform 180ms ease;
+    }
+
+    .page-directory-card:hover img {
+      transform: scale(1.03);
+    }
   }
 </style>

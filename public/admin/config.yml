@@ -36,13 +36,10 @@ collections:
                 default: page
               - label: Página de destino
                 name: cta_page
-                widget: relation
+                widget: string
                 required: false
-                collection: pages
-                search_fields: [title]
-                value_field: "{{slug}}"
-                display_fields: [title]
-                hint: Busca por título y selecciona una página existente.
+                pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Usa la dirección de una página existente."]
+                hint: Escribe la dirección de una página o grupo, por ejemplo about.
               - label: URL externa
                 name: cta_external_url
                 widget: string
@@ -96,30 +93,67 @@ collections:
                 fields:
                   - { label: Nombre para mostrar, name: title, widget: string, required: false }
                   - { label: Archivo, name: file, widget: file }
+  - name: navigation
+    label: Navegación principal
+    files:
+      - name: main
+        label: Elementos del menú
+        file: src/content/navigation/index.json
+        fields:
+          - label: Elementos del menú
+            name: items
+            widget: list
+            collapsed: true
+            fields:
+              - label: Tipo de elemento
+                name: type
+                widget: select
+                options:
+                  - { label: Página, value: page }
+                  - { label: Grupo de páginas, value: parent }
+              - { label: Nombre en el menú, name: label, widget: string }
+              - label: Página
+                name: page
+                widget: relation
+                collection: pages
+                search_fields: [title]
+                value_field: "{{slug}}"
+                display_fields: [title]
+                condition:
+                  field: type
+                  value: page
+              - label: Dirección de la página de grupo
+                name: slug
+                widget: string
+                hint: Usa minúsculas y guiones, por ejemplo nuestro-colegio.
+                condition:
+                  field: type
+                  value: parent
+              - label: Páginas del grupo
+                name: children
+                widget: list
+                collapsed: true
+                condition:
+                  field: type
+                  value: parent
+                fields:
+                  - label: Página
+                    name: page
+                    widget: relation
+                    collection: pages
+                    search_fields: [title]
+                    value_field: "{{slug}}"
+                    display_fields: [title]
+                  - { label: Nombre en el menú (opcional), name: label, widget: string, required: false }
   - name: pages
     label: Paginas
     folder: src/content/pages
     create: true
     delete: true
     slug: "{{slug}}"
-    summary: "{{parent_page | ternary('  ', '')}}{{title}}"
-    sortable_fields:
-      - title
-      - order
     fields:
       - { label: Titulo de la pagina, name: title, widget: string }
-      - { label: Nombre en la navegacion, name: nav_label, widget: string, required: false }
-      - label: Página superior
-        name: parent_page
-        widget: relation
-        required: false
-        collection: pages
-        search_fields: [title]
-        value_field: "{{slug}}"
-        display_fields: [title]
       - { label: Encabezado superior, name: eyebrow, widget: string, required: false }
-      - { label: Orden en la navegacion, name: order, widget: number, value_type: int, min: 1, default: 100 }
-      - { label: Ocultar de la navegacion, name: hide_from_navigation, widget: boolean, default: false, required: false }
       - { label: Introduccion, name: lede, widget: text, required: false }
       - { label: Imagen principal, name: main_image, widget: image, required: false }
       - label: Elementos de la galeria

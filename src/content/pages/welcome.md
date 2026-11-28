@@ -1,10 +1,6 @@
 ---
 title: Bienvenidos/as a nuestra página web!
-nav_label: Bienvenida
-parent_page: about
 eyebrow: Direccion
-order: 2
-hide_from_navigation: false
 lede: ''
 main_image: ''
 items: []
