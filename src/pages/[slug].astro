@@ -92,7 +92,7 @@ const galleryItems = page?.data.items ?? [];
 <style>
   .page-directory-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.25rem;
   }
 
@@ -129,6 +129,14 @@ const galleryItems = page?.data.items ?? [];
     line-height: 1.15;
   }
 
+  .page-directory-card p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
   .page-directory-card span {
     color: var(--color-accent);
     font-weight: 600;
@@ -140,6 +148,18 @@ const galleryItems = page?.data.items ?? [];
     border-radius: 16px;
     box-shadow: 0 8px 30px rgb(23 32 54 / 8%);
     line-height: 1.75;
+  }
+
+  @media (max-width: 900px) {
+    .page-directory-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .page-directory-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
