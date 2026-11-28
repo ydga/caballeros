@@ -122,6 +122,7 @@ collections:
     folder: src/content/pages
     create: true
     delete: true
+    reorder: true
     slug: "{{slug}}"
     fields:
       - { label: Titulo de la pagina, name: title, widget: string }

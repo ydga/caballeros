@@ -98,7 +98,10 @@ export async function getNavigationData() {
     }
     const children = pages
       .filter((page) => page.data.parent_page === parent.id)
-      .sort((a, b) => a.data.title.localeCompare(b.data.title));
+      .sort((a, b) =>
+        (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) ||
+        a.data.title.localeCompare(b.data.title),
+      );
     return {
       type: 'parent',
       label: parent.data.nav_label,

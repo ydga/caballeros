@@ -48,6 +48,7 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string(),
     parent_page: z.string().optional(),
+    order: z.number().optional(),
     eyebrow: z.string().optional(),
     lede: z.string().optional(),
     main_image: z.string().optional(),
