@@ -2,8 +2,8 @@
 order: 1
 title: Mesaje de dirección
 parent_page: nuestro-colegio
-eyebrow: Bienvenidos a nuestra web
-lede: ''
+eyebrow: ''
+lede: Bienvenidos/as a nuestra página web!
 main_image: ''
 items: []
 downloads: []
