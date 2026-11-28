@@ -111,43 +111,19 @@ collections:
             name: items
             widget: list
             collapsed: true
-            hint: Arrastra para ordenar. Mantén una vez cada enlace fijo y cada grupo de páginas.
+            hint: Arrastra los elementos para cambiar su orden. Los enlaces fijos muestran su nombre y no se pueden editar.
+            summary: "{{fields.label}}{{fields.parent}}"
             fields:
-              - label: Tipo de elemento
-                name: type
-                widget: select
-                options:
-                  - { label: Enlace fijo, value: fixed }
-                  - { label: Página independiente, value: page }
-                  - { label: Grupo de páginas, value: parent }
-              - label: Enlace fijo
-                name: key
-                widget: select
-                options:
-                  - { label: Inicio, value: home }
-                  - { label: Eventos, value: events }
-                  - { label: Noticias, value: news }
-                  - { label: Contacto, value: contact }
-                condition:
-                  field: type
-                  value: fixed
-              - label: Página
-                name: page
-                widget: relation
-                collection: pages
-                search_fields: [title]
-                value_field: "{{slug}}"
-                display_fields: [title]
-                condition:
-                  field: type
-                  value: page
+              - { label: Tipo, name: type, widget: hidden, default: parent, required: false }
+              - { label: Enlace fijo, name: key, widget: hidden, required: false }
+              - { label: Nombre fijo, name: label, widget: hidden, required: false }
               - label: Grupo de páginas
                 name: parent
                 widget: relation
                 collection: navigation_parents
                 search_fields: [page_name]
                 value_field: "{{slug}}"
-                display_fields: [page_name]
+                display_fields: [nav_label]
                 condition:
                   field: type
                   value: parent

@@ -7,7 +7,6 @@ const fixedNavigationItems = {
   home: { label: 'Inicio', slug: 'home' },
   events: { label: 'Eventos', slug: 'events' },
   news: { label: 'Noticias', slug: 'news' },
-  contact: { label: 'Contacto', slug: 'contact' },
 } as const;
 
 export type ResolvedNavigationItem =
@@ -16,12 +15,6 @@ export type ResolvedNavigationItem =
       key: keyof typeof fixedNavigationItems;
       label: string;
       slug: string;
-    }
-  | {
-      type: 'page';
-      label: string;
-      slug: string;
-      page: PageEntry;
     }
   | {
       type: 'parent';
@@ -42,11 +35,10 @@ export async function getNavigationData() {
     throw new Error('Missing main navigation content');
   }
 
-  const pagesById = new Map(pages.map((page) => [page.id, page]));
   const parentsById = new Map(parents.map((parent) => [parent.id, parent]));
   const fixedKeys = new Set<string>();
   const parentKeys = new Set<string>();
-  const routes = new Set<string>();
+  const routes = new Set(['contact']);
 
   for (const page of pages) {
     if (page.data.parent_page && !parentsById.has(page.data.parent_page)) {
@@ -63,23 +55,10 @@ export async function getNavigationData() {
       }
       fixedKeys.add(item.key);
       const fixed = fixedNavigationItems[item.key];
+      if (item.label !== fixed.label) {
+        throw new Error(`Fixed navigation label cannot be changed: ${item.key}`);
+      }
       return { type: 'fixed', key: item.key, ...fixed };
-    }
-
-    if (item.type === 'page') {
-      const page = pagesById.get(item.page);
-      if (!page) {
-        throw new Error(`Navigation references a page that does not exist: ${item.page}`);
-      }
-      if (page.data.parent_page) {
-        throw new Error(`Child page cannot also be a top-level navigation item: ${item.page}`);
-      }
-      return {
-        type: 'page',
-        label: page.data.title,
-        slug: page.id,
-        page,
-      };
     }
 
     if (parentKeys.has(item.parent)) {
@@ -121,8 +100,12 @@ export async function getNavigationData() {
     }
     routes.add(item.slug);
 
-    if (item.type === 'parent' && pagesById.has(item.slug)) {
-      throw new Error(`Parent navigation route conflicts with a page: ${item.slug}`);
+    if (
+      item.type === 'parent' &&
+      (pages.some((page) => page.id === item.slug) ||
+        ['events', 'gallery', 'welcome', 'news', 'index'].includes(item.slug))
+    ) {
+      throw new Error(`Parent navigation route conflicts with an existing page: ${item.slug}`);
     }
   }
 

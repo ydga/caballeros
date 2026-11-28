@@ -2,7 +2,8 @@
   "items": [
     {
       "type": "fixed",
-      "key": "home"
+      "key": "home",
+      "label": "Inicio"
     },
     {
       "type": "parent",
@@ -14,15 +15,13 @@
     },
     {
       "type": "fixed",
-      "key": "events"
+      "key": "events",
+      "label": "Eventos"
     },
     {
       "type": "fixed",
-      "key": "news"
-    },
-    {
-      "type": "fixed",
-      "key": "contact"
+      "key": "news",
+      "label": "Noticias"
     }
   ]
 }

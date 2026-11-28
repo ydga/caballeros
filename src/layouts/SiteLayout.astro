@@ -139,13 +139,7 @@ const navigationHref = (slug: string) =>
             <div class="nav-pages">
               {navigationItems.map((item) => (
                 <a
-                  class:list={[
-                    { active: isNavigationItemActive(item) },
-                    {
-                      'nav-contact':
-                        item.type === 'fixed' && item.key === 'contact',
-                    },
-                  ]}
+                  class:list={[{ active: isNavigationItemActive(item) }]}
                   href={navigationHref(item.slug)}
                   aria-current={active === item.slug ? 'page' : undefined}
                 >
@@ -171,6 +165,16 @@ const navigationHref = (slug: string) =>
           </nav>
         </div>
       </div>
+      <a
+        class:list={[
+          'nav-contact',
+          { active: active === contactNavigationItem.slug },
+        ]}
+        href={navigationHref(contactNavigationItem.slug)}
+        aria-current={active === contactNavigationItem.slug ? 'page' : undefined}
+      >
+        {contactNavigationItem.label}
+      </a>
     </header>
     <div
       class:list={[
@@ -518,7 +522,10 @@ const navigationHref = (slug: string) =>
     outline-offset: 3px;
   }
 
-  .site-header nav .nav-contact {
+  .site-header > .nav-contact {
+    grid-column: 3;
+    justify-self: end;
+    align-self: stretch;
     display: flex;
     align-items: center;
     background: var(--color-accent);
@@ -790,6 +797,10 @@ const navigationHref = (slug: string) =>
       margin-top: 1rem;
       padding: .5rem .75rem .5rem 1rem;
       border-radius: 999px;
+    }
+
+    .site-header > .nav-contact {
+      display: none;
     }
 
     .brand {

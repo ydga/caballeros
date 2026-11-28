@@ -69,11 +69,8 @@ const navigation = defineCollection({
     items: z.array(z.discriminatedUnion('type', [
       z.object({
         type: z.literal('fixed'),
-        key: z.enum(['home', 'events', 'news', 'contact']),
-      }),
-      z.object({
-        type: z.literal('page'),
-        page: z.string().min(1),
+        key: z.enum(['home', 'events', 'news']),
+        label: z.enum(['Inicio', 'Eventos', 'Noticias']),
       }),
       z.object({
         type: z.literal('parent'),
