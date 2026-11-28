@@ -26,10 +26,14 @@ const heroSlides = home.hero_slides;
 const pageSlugs = new Set([
   ...navigationData.pages.map((page) => page.id),
   ...navigationData.items.map((item) => item.slug),
+  ...navigationData.parents.map((parent) => parent.id),
 ]);
 for (const slide of heroSlides) {
   if (slide.cta_type === 'page' && !pageSlugs.has(slide.cta_page)) {
     throw new Error(`Hero slide "${slide.title}" links to a page that does not exist: ${slide.cta_page}`);
+  }
+  if (!navigationData.parents.some((parent) => parent.id === home.about.page)) {
+    throw new Error(`Homepage about section links to a parent that does not exist: ${home.about.page}`);
   }
 }
 const posts = (await getCollection('news'))
@@ -148,7 +152,7 @@ const getSlideCtaHref = (slide: (typeof heroSlides)[number]) =>
         <p class="eyebrow">{home.about.eyebrow}</p>
         <h2>{home.about.title}</h2>
         {home.about.copy && <p class="row-copy">{home.about.copy}</p>}
-        <a class="button" href={`${base}/about/`}>{home.about.button_label}</a>
+        <a class="button" href={`${base}/${home.about.page}/`}>{home.about.button_label}</a>
       </div>
       <img
         class="about-logo"

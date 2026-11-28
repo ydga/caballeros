@@ -1,5 +1,6 @@
 ---
 title: Fotografías
+parent_page: nuestro-colegio
 eyebrow: Galeria
 lede: Una mirada a la vida cotidiana y al aprendizaje en nuestro colegio.
 main_image: ''

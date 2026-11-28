@@ -39,7 +39,7 @@ collections:
                 widget: string
                 required: false
                 pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Usa la dirección de una página existente."]
-                hint: Escribe la dirección de una página o grupo, por ejemplo about.
+                hint: Escribe la dirección de una página o grupo, por ejemplo nuestro-colegio.
               - label: URL externa
                 name: cta_external_url
                 widget: string
@@ -56,6 +56,13 @@ collections:
               - { label: Título, name: title, widget: string }
               - { label: Descripción, name: copy, widget: text }
               - { label: Texto del botón, name: button_label, widget: string }
+              - label: Grupo de páginas de destino
+                name: page
+                widget: relation
+                collection: navigation_parents
+                search_fields: [page_name]
+                value_field: "{{slug}}"
+                display_fields: [page_name]
           - label: Noticias
             name: news
             widget: object
@@ -94,24 +101,36 @@ collections:
                   - { label: Nombre para mostrar, name: title, widget: string, required: false }
                   - { label: Archivo, name: file, widget: file }
   - name: navigation
-    label: Navegación principal
+    label: Orden del menú
     files:
       - name: main
-        label: Elementos del menú
+        label: Orden de los elementos del menú
         file: src/content/navigation/index.json
         fields:
           - label: Elementos del menú
             name: items
             widget: list
             collapsed: true
+            hint: Arrastra para ordenar. Mantén una vez cada enlace fijo y cada grupo de páginas.
             fields:
               - label: Tipo de elemento
                 name: type
                 widget: select
                 options:
-                  - { label: Página, value: page }
+                  - { label: Enlace fijo, value: fixed }
+                  - { label: Página independiente, value: page }
                   - { label: Grupo de páginas, value: parent }
-              - { label: Nombre en el menú, name: label, widget: string }
+              - label: Enlace fijo
+                name: key
+                widget: select
+                options:
+                  - { label: Inicio, value: home }
+                  - { label: Eventos, value: events }
+                  - { label: Noticias, value: news }
+                  - { label: Contacto, value: contact }
+                condition:
+                  field: type
+                  value: fixed
               - label: Página
                 name: page
                 widget: relation
@@ -122,29 +141,29 @@ collections:
                 condition:
                   field: type
                   value: page
-              - label: Dirección de la página de grupo
-                name: slug
-                widget: string
-                hint: Usa minúsculas y guiones, por ejemplo nuestro-colegio.
+              - label: Grupo de páginas
+                name: parent
+                widget: relation
+                collection: navigation_parents
+                search_fields: [page_name]
+                value_field: "{{slug}}"
+                display_fields: [page_name]
                 condition:
                   field: type
                   value: parent
-              - label: Páginas del grupo
-                name: children
-                widget: list
-                collapsed: true
-                condition:
-                  field: type
-                  value: parent
-                fields:
-                  - label: Página
-                    name: page
-                    widget: relation
-                    collection: pages
-                    search_fields: [title]
-                    value_field: "{{slug}}"
-                    display_fields: [title]
-                  - { label: Nombre en el menú (opcional), name: label, widget: string, required: false }
+  - name: navigation_parents
+    label: Editar menú
+    folder: src/content/navigation-parents
+    create: true
+    delete: true
+    extension: json
+    format: json
+    identifier_field: page_name
+    slug: "{{slug}}"
+    summary: "{{nav_label}} · {{page_name}}"
+    fields:
+      - { label: Nombre de la página, name: page_name, widget: string }
+      - { label: Nombre en el menú, name: nav_label, widget: string }
   - name: pages
     label: Paginas
     folder: src/content/pages
@@ -153,6 +172,14 @@ collections:
     slug: "{{slug}}"
     fields:
       - { label: Titulo de la pagina, name: title, widget: string }
+      - label: Página superior
+        name: parent_page
+        widget: relation
+        required: false
+        collection: navigation_parents
+        search_fields: [page_name]
+        value_field: "{{slug}}"
+        display_fields: [page_name]
       - { label: Encabezado superior, name: eyebrow, widget: string, required: false }
       - { label: Introduccion, name: lede, widget: text, required: false }
       - { label: Imagen principal, name: main_image, widget: image, required: false }

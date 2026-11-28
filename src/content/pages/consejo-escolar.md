@@ -1,5 +1,6 @@
 ---
 title: Consejo escolar
+parent_page: nuestro-colegio
 eyebrow: '2026'
 lede: Familias, profesorado, personal del centro y representantes municipales trabajamos de forma conjunta en este órgano para tomar decisiones clave, impulsar la mejora continua del colegio y reforzar nuestro compromiso como Comunidad de Aprendizaje.
 main_image: ''

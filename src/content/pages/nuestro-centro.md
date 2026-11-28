@@ -1,5 +1,6 @@
 ---
 title: Nuestro centro
+parent_page: nuestro-colegio
 eyebrow: Acerca de
 lede: Conozca nuestra misión, nuestros valores y nuestro compromiso de ayudar a cada estudiante a aprender, crecer y alcanzar sus metas.
 main_image: /caballeros/images/Sunlit%20Orange%20Tree%20Courtyard.png

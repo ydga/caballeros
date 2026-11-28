@@ -32,7 +32,7 @@ if (!page && !parentItem) {
   throw new Error(`Missing page content for route: ${slug}`);
 }
 
-const pageTitle = parentItem?.label ?? page?.data.title;
+const pageTitle = parentItem?.parent.data.page_name ?? page?.data.title;
 if (!pageTitle) {
   throw new Error(`Could not determine title for route: ${slug}`);
 }
@@ -50,10 +50,13 @@ const galleryItems = page?.data.items ?? [];
   {parentItem ? (
     <main class="page-directory">
       <header class="page-heading">
-        <h1>{parentItem.label}</h1>
+        <h1>{parentItem.parent.data.page_name}</h1>
       </header>
-      <section class="page-directory-grid" aria-label={`Páginas de ${parentItem.label}`}>
-        {parentItem.children.map(({ page: childPage }) => (
+      <section
+        class="page-directory-grid"
+        aria-label={`Páginas de ${parentItem.parent.data.page_name}`}
+      >
+        {parentItem.children.map((childPage) => (
           <a class="page-directory-card" href={`/caballeros/${childPage.id}/`}>
             {childPage.data.main_image ? (
               <img src={childPage.data.main_image} alt="" loading="lazy" />

@@ -6,7 +6,7 @@
       "subtitle": "Educar es una tarea compartida. Construimos un modelo abierto e inclusivo basado en el diálogo entre docentes, familias y barrio.",
       "cta_label": "Descubre cómo educamos",
       "cta_type": "page",
-      "cta_page": "about",
+      "cta_page": "nuestro-colegio",
       "cta_external_url": "https://example.com/registro"
     },
     {
@@ -41,7 +41,8 @@
     "eyebrow": "Acerca de",
     "title": "Nuestro colegio",
     "copy": "Descubre nuestra forma de educar, nuestros valores y cómo trabajamos junto a las familias para acompañar el crecimiento de cada niño y niña.",
-    "button_label": "Conócenos"
+    "button_label": "Conócenos",
+    "page": "nuestro-colegio"
   },
   "news": {
     "eyebrow": "Mantengase al dia",

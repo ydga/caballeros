@@ -1,42 +1,28 @@
 {
   "items": [
     {
-      "type": "parent",
-      "label": "Nuestro colegio",
-      "slug": "about",
-      "children": [
-        {
-          "page": "nuestro-centro",
-          "label": "Nuestro centro"
-        },
-        {
-          "page": "historia",
-          "label": "Historia"
-        },
-        {
-          "page": "consejo-escolar",
-          "label": "Consejo escolar"
-        },
-        {
-          "page": "welcome",
-          "label": "Bienvenida"
-        },
-        {
-          "page": "gallery",
-          "label": "Galería de fotos"
-        }
-      ]
+      "type": "fixed",
+      "key": "home"
     },
     {
       "type": "parent",
-      "label": "Servicios",
-      "slug": "servicios-adicionales",
-      "children": [
-        {
-          "page": "servicio-de-comedor",
-          "label": "Comedor escolar"
-        }
-      ]
+      "parent": "nuestro-colegio"
+    },
+    {
+      "type": "parent",
+      "parent": "servicios-adicionales"
+    },
+    {
+      "type": "fixed",
+      "key": "events"
+    },
+    {
+      "type": "fixed",
+      "key": "news"
+    },
+    {
+      "type": "fixed",
+      "key": "contact"
     }
   ]
 }

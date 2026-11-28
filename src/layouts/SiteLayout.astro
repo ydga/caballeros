@@ -41,47 +41,34 @@ const contactNavigationItem = { label: 'Contacto', slug: 'contact' };
 const navigationItems = navigationData.items;
 const isNavigationItemActive = (item: (typeof navigationItems)[number]) =>
   active === item.slug ||
-  (item.type === 'parent' && item.children.some((child) => child.page.id === active));
-const regularNavigationItems = [
-  { label: 'Inicio', slug: 'home', isActive: active === 'home' },
-  ...navigationItems.map((item) => ({
-    label: item.label,
-    slug: item.slug,
-    isActive: isNavigationItemActive(item),
-  })),
-  { label: 'Eventos', slug: 'events', isActive: active === 'events' },
-  { label: 'Noticias', slug: 'news', isActive: active === 'news' },
-];
+  (item.type === 'parent' && item.children.some((child) => child.id === active));
 const mobileNavigationItems = [
-  { label: 'Inicio', slug: 'home' },
   ...navigationItems.flatMap((item) => [
-    {
-      label: item.label,
-      slug: item.slug,
-    },
+    { label: item.label, slug: item.slug },
     ...(item.type === 'parent'
       ? item.children.map((child) => ({
-          label: child.label || child.page.data.title,
-          slug: child.page.id,
+          label: child.data.title,
+          slug: child.id,
         }))
       : []),
   ]),
-  { label: 'Eventos', slug: 'events' },
-  { label: 'Noticias', slug: 'news' },
-  { label: contactNavigationItem.label, slug: contactNavigationItem.slug },
 ];
 const sideNavParentItem = navigationItems.find(
   (item) =>
     item.type === 'parent' &&
-    item.children.some((child) => child.page.id === active),
+    item.children.some((child) => child.id === active),
 );
 const sideNavParent = sideNavParentItem?.type === 'parent' ? sideNavParentItem : undefined;
 const sideNavLinks = sideNavParent
   ? [
-      { slug: sideNavParent.slug, label: sideNavParent.label, isParent: true },
+      {
+        slug: sideNavParent.slug,
+        label: sideNavParent.parent.data.page_name,
+        isParent: true,
+      },
       ...sideNavParent.children.map((child) => ({
-        slug: child.page.id,
-        label: child.label || child.page.data.title,
+        slug: child.id,
+        label: child.data.title,
         isParent: false,
       })),
     ]
@@ -150,10 +137,14 @@ const navigationHref = (slug: string) =>
           </button>
           <nav aria-label="Navegacion principal">
             <div class="nav-pages">
-              {regularNavigationItems.map((item) => (
+              {navigationItems.map((item) => (
                 <a
                   class:list={[
-                    { active: item.isActive },
+                    { active: isNavigationItemActive(item) },
+                    {
+                      'nav-contact':
+                        item.type === 'fixed' && item.key === 'contact',
+                    },
                   ]}
                   href={navigationHref(item.slug)}
                   aria-current={active === item.slug ? 'page' : undefined}
@@ -178,15 +169,6 @@ const navigationHref = (slug: string) =>
               ))}
             </div>
           </nav>
-          <a
-            class:list={[
-              'nav-contact',
-              { active: active === contactNavigationItem.slug },
-            ]}
-            href={navigationHref(contactNavigationItem.slug)}
-          >
-            {contactNavigationItem.label}
-          </a>
         </div>
       </div>
     </header>
@@ -536,10 +518,7 @@ const navigationHref = (slug: string) =>
     outline-offset: 3px;
   }
 
-  .nav-contact {
-    grid-column: 3;
-    justify-self: end;
-    align-self: stretch;
+  .site-header nav .nav-contact {
     display: flex;
     align-items: center;
     background: var(--color-accent);
@@ -968,10 +947,6 @@ const navigationHref = (slug: string) =>
 
     .site-menu-panel nav a.active {
       background: #f6f7fb;
-    }
-
-    .site-menu-panel .nav-contact {
-      display: none;
     }
 
     .page-content--with-sidenav {

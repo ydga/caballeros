@@ -1,10 +1,7 @@
 ---
 title: Comedor escolar
-nav_label: Comedor escolar
-parent_page: ''
+parent_page: servicios-adicionales
 eyebrow: Servicios Complementarios
-order: 100
-hide_from_navigation: false
 lede: El servicio de comedor escolar del CEIP Caballeros de Santiago, gestionado por Mediterránea, tiene como objetivo facilitar la conciliación familiar y laboral, promover una alimentación saludable y fomentar la autonomía, la higiene y la convivencia entre el alumnado.
 main_image: /caballeros/images/Children Enjoying a Balanced School Lunch.png
 items: []
