@@ -1,4 +1,5 @@
 ---
+order: 5
 title: Consejo escolar
 parent_page: nuestro-colegio
 eyebrow: '2026'

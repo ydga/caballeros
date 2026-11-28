@@ -1,4 +1,5 @@
 ---
+order: 1
 title: Bienvenidos/as a nuestra página web!
 parent_page: nuestro-colegio
 eyebrow: Direccion

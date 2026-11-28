@@ -1,4 +1,5 @@
 ---
+order: 3
 title: Nuestra historia
 parent_page: nuestro-colegio
 eyebrow: Conozca

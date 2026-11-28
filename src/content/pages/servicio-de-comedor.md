@@ -1,4 +1,5 @@
 ---
+order: 6
 title: Comedor escolar
 parent_page: servicios-adicionales
 eyebrow: Servicios Complementarios

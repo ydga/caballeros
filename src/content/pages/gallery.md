@@ -1,4 +1,5 @@
 ---
+order: 4
 title: Fotografías
 parent_page: nuestro-colegio
 eyebrow: Galeria

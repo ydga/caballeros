@@ -1,4 +1,5 @@
 ---
+order: 2
 title: Nuestro centro
 parent_page: nuestro-colegio
 eyebrow: Acerca de
